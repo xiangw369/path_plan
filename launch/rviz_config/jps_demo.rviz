@@ -1,5 +1,5 @@
 Panels:
-  - Class: rviz/Displays
+  - Class: rviz_common/Displays
     Help Height: 0
     Name: Displays
     Property Tree Widget:
@@ -12,18 +12,18 @@ Panels:
         - /ClosedNodes1
       Splitter Ratio: 0.609022558
     Tree Height: 517
-  - Class: rviz/Selection
+  - Class: rviz_common/Selection
     Name: Selection
-  - Class: rviz/Tool Properties
+  - Class: rviz_common/Tool Properties
     Expanded: ~
     Name: Tool Properties
     Splitter Ratio: 0.588679016
-  - Class: rviz/Views
+  - Class: rviz_common/Views
     Expanded:
       - /Current View1
     Name: Views
     Splitter Ratio: 0.5
-  - Class: rviz/Time
+  - Class: rviz_common/Time
     Experimental: false
     Name: Time
     SyncMode: 0
@@ -35,7 +35,7 @@ Visualization Manager:
   Displays:
     - Alpha: 0.5
       Cell Size: 0.200000003
-      Class: rviz/Grid
+      Class: rviz_default_plugins/Grid
       Color: 0; 0; 0
       Enabled: true
       Line Style:
@@ -51,7 +51,7 @@ Visualization Manager:
       Plane Cell Count: 250
       Reference Frame: <Fixed Frame>
       Value: true
-    - Class: rviz/Axes
+    - Class: rviz_default_plugins/Axes
       Enabled: true
       Length: 2
       Name: Axes
@@ -66,7 +66,7 @@ Visualization Manager:
         Value: false
       Axis: Z
       Channel Name: intensity
-      Class: rviz/PointCloud2
+      Class: rviz_default_plugins/PointCloud2
       Color: 193; 193; 193
       Color Transformer: AxisColor
       Decay Time: 0
@@ -83,38 +83,62 @@ Visualization Manager:
       Size (Pixels): 3
       Size (m): 0.200000003
       Style: Boxes
-      Topic: /demo_node/grid_map_vis
-      Unreliable: false
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /demo_node/grid_map_vis
       Use Fixed Frame: true
       Use rainbow: true
       Value: true
-    - Class: rviz/Marker
+    - Class: rviz_default_plugins/Marker
       Enabled: true
-      Marker Topic: /demo_node/closed_nodes_vis
+      Topic:
+        Depth: 100
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /demo_node/closed_nodes_vis
       Name: ClosedNodes
       Namespaces:
         jps_node/closed_nodes: true
       Queue Size: 100
       Value: true
-    - Class: rviz/Marker
+    - Class: rviz_default_plugins/Marker
       Enabled: false
-      Marker Topic: /fast_flight_node/close_nodes_sequence_vis
+      Topic:
+        Depth: 100
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /demo_node/close_nodes_sequence_vis
       Name: closeNodesSequence
       Namespaces:
         {}
       Queue Size: 100
       Value: false
-    - Class: rviz/Marker
+    - Class: rviz_default_plugins/Marker
       Enabled: false
-      Marker Topic: /fast_flight_node/open_nodes_vis
+      Topic:
+        Depth: 100
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /demo_node/open_nodes_vis
       Name: OpenNodes
       Namespaces:
         {}
       Queue Size: 100
       Value: false
-    - Class: rviz/Marker
+    - Class: rviz_default_plugins/Marker
       Enabled: true
-      Marker Topic: /demo_node/grid_path_vis
+      Topic:
+        Depth: 100
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /demo_node/grid_path_vis
       Name: gridPath
       Namespaces:
         jps_node/astar_path: true
@@ -130,16 +154,16 @@ Visualization Manager:
     Frame Rate: 30
   Name: root
   Tools:
-    - Class: rviz/Interact
+    - Class: rviz_default_plugins/Interact
       Hide Inactive Objects: true
-    - Class: rviz/MoveCamera
-    - Class: rviz/FocusCamera
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
     - Class: rviz_plugins/Goal3DTool
       Topic: goal
   Value: true
   Views:
     Current:
-      Class: rviz/XYOrbit
+      Class: rviz_default_plugins/XYOrbit
       Distance: 8.7264843
       Enable Stereo Rendering:
         Stereo Eye Separation: 0.0599999987
@@ -157,10 +181,10 @@ Visualization Manager:
       Near Clip Distance: 0.00999999978
       Pitch: 1.37479651
       Target Frame: <Fixed Frame>
-      Value: XYOrbit (rviz)
+      Value: XYOrbit (rviz_default_plugins)
       Yaw: 5.09970093
     Saved:
-      - Class: rviz/Orbit
+      - Class: rviz_default_plugins/Orbit
         Distance: 79.2448425
         Enable Stereo Rendering:
           Stereo Eye Separation: 0.0599999987
@@ -178,10 +202,10 @@ Visualization Manager:
         Near Clip Distance: 0.00999999978
         Pitch: 1.1997968
         Target Frame: <Fixed Frame>
-        Value: Orbit (rviz)
+        Value: Orbit (rviz_default_plugins)
         Yaw: 4.55750179
       - Angle: -0.00499992538
-        Class: rviz/TopDownOrtho
+        Class: rviz_default_plugins/TopDownOrtho
         Enable Stereo Rendering:
           Stereo Eye Separation: 0.0599999987
           Stereo Focal Distance: 1
@@ -192,11 +216,11 @@ Visualization Manager:
         Near Clip Distance: 0.00999999978
         Scale: 17.4224415
         Target Frame: <Fixed Frame>
-        Value: TopDownOrtho (rviz)
+        Value: TopDownOrtho (rviz_default_plugins)
         X: -8.52147961
         Y: -7.69360256
       - Angle: 0.0150001263
-        Class: rviz/TopDownOrtho
+        Class: rviz_default_plugins/TopDownOrtho
         Enable Stereo Rendering:
           Stereo Eye Separation: 0.0599999987
           Stereo Focal Distance: 1
@@ -207,11 +231,11 @@ Visualization Manager:
         Near Clip Distance: 0.00999999978
         Scale: 134.654221
         Target Frame: <Fixed Frame>
-        Value: TopDownOrtho (rviz)
+        Value: TopDownOrtho (rviz_default_plugins)
         X: -15.3867512
         Y: -4.14116335
       - Angle: -0.0249942318
-        Class: rviz/TopDownOrtho
+        Class: rviz_default_plugins/TopDownOrtho
         Enable Stereo Rendering:
           Stereo Eye Separation: 0.0599999987
           Stereo Focal Distance: 1
@@ -222,7 +246,7 @@ Visualization Manager:
         Near Clip Distance: 0.00999999978
         Scale: 10.9894609
         Target Frame: <Fixed Frame>
-        Value: TopDownOrtho (rviz)
+        Value: TopDownOrtho (rviz_default_plugins)
         X: -15.1368361
         Y: -11.9202261
 Window Geometry:
@@ -231,7 +255,6 @@ Window Geometry:
   Height: 920
   Hide Left Dock: false
   Hide Right Dock: false
-  QMainWindow State: 000000ff00000000fd0000000400000000000001910000036bfc020000000bfb000000100044006900730070006c00610079007301000000130000023f000000c600fffffffb0000000a005600690065007700730100000258000001260000009e00fffffffb0000001200530065006c0065006300740069006f006e00000000000000009b0000005c00fffffffb000000120056006900650077007300200054006f006f02000001df000002110000018500000122fb000000200054006f006f006c002000500072006f0070006500720074006900650073003203000002880000011d000002210000017afb0000001e0054006f006f006c002000500072006f007000650072007400690065007300000000e3000001c60000005c00fffffffb0000002000730065006c0065006300740069006f006e00200062007500660066006500720200000138000000aa0000023a00000294fb00000014005700690064006500530074006500720065006f02000000e6000000d2000003ee0000030bfb0000000c004b0069006e0065006300740200000186000001060000030c00000261fb0000000a0049006d006100670065020000037e000000e30000016a00000089fb0000000a0049006d0061006700650200000593000001f50000016a000000ed000000010000010f000002c4fc0200000002fb0000001e0054006f006f006c002000500072006f00700065007200740069006500730100000041000000780000000000000000fb0000001200530065006c0065006300740069006f006e010000025a000000b20000000000000000000000020000073f000000ddfc0100000002fb0000000c00430061006d006500720061020000012e00000138000002d9000001a9fb0000000a00560069006500770073030000004e00000080000002e10000019700000003000005730000003efc0100000002fb0000000800540069006d00650000000000000005730000024400fffffffb0000000800540069006d00650100000000000004500000000000000000000004720000036b00000004000000040000000800000008fc0000000100000002000000010000000a0054006f006f006c00730000000000ffffffff0000000000000000
   Selection:
     collapsed: false
   Time:
