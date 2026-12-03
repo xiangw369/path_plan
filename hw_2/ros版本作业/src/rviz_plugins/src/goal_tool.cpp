@@ -27,55 +27,90 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
-#include <tf/transform_listener.h>
-
-#include <geometry_msgs/PoseStamped.h>
-
-#include "rviz/display_context.h"
-#include "rviz/properties/string_property.h"
-
 #include "goal_tool.h"
 
-namespace rviz
+#include <string>
+
+#include <tf2/convert.h>
+#include <tf2/LinearMath/Quaternion.h>
+#include <tf2_geometry_msgs/tf2_geometry_msgs.h>
+
+#include "rviz_common/display_context.hpp"
+#include "rviz_common/logging.hpp"
+#include "rviz_common/ros_integration/ros_node_abstraction_iface.hpp"
+#include "rviz_common/properties/string_property.hpp"
+
+namespace rviz_plugins
 {
 
 Goal3DTool::Goal3DTool()
 {
   shortcut_key_ = 'g';
 
-  topic_property_ = new StringProperty( "Topic", "goal",
-                                        "The topic on which to publish navigation goals.",
-                                        getPropertyContainer(), SLOT( updateTopic() ), this );
+  topic_property_ = new rviz_common::properties::StringProperty(
+    "Topic", "goal",
+    "The topic on which to publish navigation goals.",
+    getPropertyContainer(), SLOT(updateTopic()), this);
 }
 
 void Goal3DTool::onInitialize()
 {
   Pose3DTool::onInitialize();
-  setName( "3D Nav Goal" );
+  setName("3D Nav Goal");
   updateTopic();
 }
 
 void Goal3DTool::updateTopic()
 {
-  pub_ = nh_.advertise<geometry_msgs::PoseStamped>( topic_property_->getStdString(), 1 );
+  // ROS 1 created its own private NodeHandle here; in ROS 2 the plugin shares
+  // the rviz2 node abstraction instead of spinning up a node of its own.
+  auto ros_node_abs = context_->getRosNodeAbstraction().lock();
+  if (!ros_node_abs) {
+    RVIZ_COMMON_LOG_ERROR("Goal3DTool: no ROS node available, cannot create publisher");
+    return;
+  }
+
+  node_ = ros_node_abs->get_raw_node();
+
+  pub_ = node_->create_publisher<geometry_msgs::msg::PoseStamped>(
+    topic_property_->getStdString(), 1);
+
+  RVIZ_COMMON_LOG_INFO_STREAM(
+    "Goal3DTool: publishing goals on '" << topic_property_->getStdString() << "'");
 }
 
 void Goal3DTool::onPoseSet(double x, double y, double z, double theta)
 {
-  ROS_WARN("3D Goal Set");
+  RVIZ_COMMON_LOG_WARNING("3D Goal Set");
+
   std::string fixed_frame = context_->getFixedFrame().toStdString();
-  tf::Quaternion quat;
+
+  geometry_msgs::msg::PoseStamped goal;
+  goal.header.frame_id = fixed_frame;
+  goal.header.stamp = node_ ? node_->now() : rclcpp::Clock().now();
+
+  goal.pose.position.x = x;
+  goal.pose.position.y = y;
+  goal.pose.position.z = z;
+
+  tf2::Quaternion quat;
   quat.setRPY(0.0, 0.0, theta);
-  tf::Stamped<tf::Pose> p = tf::Stamped<tf::Pose>(tf::Pose(quat, tf::Point(x, y, z)), ros::Time::now(), fixed_frame);
-  geometry_msgs::PoseStamped goal;
-  tf::poseStampedTFToMsg(p, goal);
-  ROS_INFO("Setting goal: Frame:%s, Position(%.3f, %.3f, %.3f), Orientation(%.3f, %.3f, %.3f, %.3f) = Angle: %.3f\n", fixed_frame.c_str(),
-      goal.pose.position.x, goal.pose.position.y, goal.pose.position.z,
-      goal.pose.orientation.x, goal.pose.orientation.y, goal.pose.orientation.z, goal.pose.orientation.w, theta);
-  pub_.publish(goal);
+  goal.pose.orientation = tf2::toMsg(quat);
+
+  RVIZ_COMMON_LOG_INFO_STREAM(
+    "Setting goal: Frame:" << fixed_frame
+                           << ", Position(" << goal.pose.position.x << ", "
+                           << goal.pose.position.y << ", " << goal.pose.position.z
+                           << "), Orientation(" << goal.pose.orientation.x << ", "
+                           << goal.pose.orientation.y << ", " << goal.pose.orientation.z
+                           << ", " << goal.pose.orientation.w << ") = Angle: " << theta);
+
+  if (pub_) {
+    pub_->publish(goal);
+  }
 }
 
-} // end namespace rviz
+}  // namespace rviz_plugins
 
-#include <pluginlib/class_list_macros.h>
-PLUGINLIB_EXPORT_CLASS( rviz::Goal3DTool, rviz::Tool )
+#include <pluginlib/class_list_macros.hpp>
+PLUGINLIB_EXPORT_CLASS(rviz_plugins::Goal3DTool, rviz_common::Tool)

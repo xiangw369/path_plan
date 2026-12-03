@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2012, Willow Garage, Inc.
+ * Copyright (c) 2008, Willow Garage, Inc.
  * All rights reserved.
  *
  * Redistribution and use in source and binary forms, with or without
@@ -31,42 +31,50 @@
 #define RVIZ_GOAL_TOOL_H
 
 #ifndef Q_MOC_RUN  // See: https://bugreports.qt-project.org/browse/QTBUG-22829
-# include <QObject>
-
-# include <ros/ros.h>
-
-# include "pose_tool.h"
+# include <rclcpp/rclcpp.hpp>
+# include <geometry_msgs/msg/pose_stamped.hpp>
 #endif
 
-namespace rviz
-{
-class Arrow;
-class DisplayContext;
-class StringProperty;
+// <QObject> and the base class header must stay OUTSIDE the Q_MOC_RUN guard:
+// moc has to see the base class to generate the right staticMetaObject chain.
+// Only the heavy ROS headers above are hidden from it. This mirrors
+// rviz_default_plugins' own goal_tool.hpp.
+#include <QObject>
 
-class Goal3DTool: public Pose3DTool
+#include "pose_tool.h"
+
+namespace rviz_common
+{
+namespace properties
+{
+class StringProperty;
+}
+}
+
+namespace rviz_plugins
+{
+
+class Goal3DTool : public Pose3DTool
 {
 Q_OBJECT
 public:
   Goal3DTool();
-  virtual ~Goal3DTool() {}
-  virtual void onInitialize();
+  ~Goal3DTool() override {}
+  void onInitialize() override;
 
 protected:
-  virtual void onPoseSet(double x, double y, double z, double theta);
+  void onPoseSet(double x, double y, double z, double theta) override;
 
 private Q_SLOTS:
   void updateTopic();
 
 private:
-  ros::NodeHandle nh_;
-  ros::Publisher pub_;
+  rclcpp::Publisher<geometry_msgs::msg::PoseStamped>::SharedPtr pub_;
+  rclcpp::Node::SharedPtr node_;
 
-  StringProperty* topic_property_;
+  rviz_common::properties::StringProperty * topic_property_;
 };
 
-}
+}  // namespace rviz_plugins
 
 #endif
-
-

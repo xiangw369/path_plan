@@ -30,81 +30,78 @@
 #ifndef PROB_MAP_DISPLAY_H
 #define PROB_MAP_DISPLAY_H
 
-#include <OGRE/OgreTexture.h>
-#include <OGRE/OgreMaterial.h>
-#include <OGRE/OgreVector3.h>
+#ifndef Q_MOC_RUN
+# include <mutex>
+# include <string>
 
-#include <nav_msgs/MapMetaData.h>
-#include <ros/time.h>
+# include <OgreTexture.h>
+# include <OgreMaterial.h>
+# include <OgreVector3.h>
 
-#include <nav_msgs/OccupancyGrid.h>
+# include <nav_msgs/msg/map_meta_data.hpp>
+# include <nav_msgs/msg/occupancy_grid.hpp>
+# include <rclcpp/time.hpp>
 
-#include "rviz/display.h"
+# include "rviz_common/ros_topic_display.hpp"
+# include "rviz_common/properties/float_property.hpp"
+# include "rviz_common/properties/int_property.hpp"
+# include "rviz_common/properties/property.hpp"
+# include "rviz_common/properties/quaternion_property.hpp"
+# include "rviz_common/properties/vector_property.hpp"
+#endif
 
 namespace Ogre
 {
 class ManualObject;
 }
 
-namespace rviz
+namespace rviz_plugins
 {
-
-class FloatProperty;
-class IntProperty;
-class Property;
-class QuaternionProperty;
-class RosTopicProperty;
-class VectorProperty;
 
 /**
  * \class ProbMapDisplay
  * \brief Displays a map along the XY plane.
  */
-class ProbMapDisplay: public Display
+class ProbMapDisplay : public rviz_common::RosTopicDisplay<nav_msgs::msg::OccupancyGrid>
 {
 Q_OBJECT
 public:
   ProbMapDisplay();
-  virtual ~ProbMapDisplay();
+  ~ProbMapDisplay() override;
 
   // Overrides from Display
-  virtual void onInitialize();
-  virtual void fixedFrameChanged();
-  virtual void reset();
-  virtual void update( float wall_dt, float ros_dt );
+  void onInitialize() override;
+  void fixedFrameChanged() override;
+  void reset() override;
+  void update(float wall_dt, float ros_dt) override;
 
-  float getResolution() { return resolution_; }
-  int getWidth() { return width_; }
-  int getHeight() { return height_; }
-  Ogre::Vector3 getPosition() { return position_; }
-  Ogre::Quaternion getOrientation() { return orientation_; }
+  float getResolution() {return resolution_;}
+  int getWidth() {return width_;}
+  int getHeight() {return height_;}
+  Ogre::Vector3 getPosition() {return position_;}
+  Ogre::Quaternion getOrientation() {return orientation_;}
 
 protected Q_SLOTS:
   void updateAlpha();
-  void updateTopic();
   void updateDrawUnder();
-
+  void updateTopic() override;
 
 protected:
   // overrides from Display
-  virtual void onEnable();
-  virtual void onDisable();
+  void onEnable() override;
+  void onDisable() override;
 
-  virtual void subscribe();
-  virtual void unsubscribe();
-
-  void incomingMap(const nav_msgs::OccupancyGrid::ConstPtr& msg);
+  void processMessage(nav_msgs::msg::OccupancyGrid::ConstSharedPtr msg) override;
 
   void clear();
 
   void transformMap();
 
-  Ogre::ManualObject* manual_object_;
+  Ogre::ManualObject * manual_object_;
   Ogre::TexturePtr texture_;
   Ogre::MaterialPtr material_;
   bool loaded_;
 
-  std::string topic_;
   float resolution_;
   int width_;
   int height_;
@@ -112,23 +109,20 @@ protected:
   Ogre::Quaternion orientation_;
   std::string frame_;
 
-  ros::Subscriber map_sub_;
+  rviz_common::properties::FloatProperty * resolution_property_;
+  rviz_common::properties::IntProperty * width_property_;
+  rviz_common::properties::IntProperty * height_property_;
+  rviz_common::properties::VectorProperty * position_property_;
+  rviz_common::properties::QuaternionProperty * orientation_property_;
+  rviz_common::properties::FloatProperty * alpha_property_;
+  rviz_common::properties::Property * draw_under_property_;
 
-  RosTopicProperty* topic_property_;
-  FloatProperty* resolution_property_;
-  IntProperty* width_property_;
-  IntProperty* height_property_;
-  VectorProperty* position_property_;
-  QuaternionProperty* orientation_property_;
-  FloatProperty* alpha_property_;
-  Property* draw_under_property_;
-
-  nav_msgs::OccupancyGrid::ConstPtr updated_map_;
-  nav_msgs::OccupancyGrid::ConstPtr current_map_;
-  boost::mutex mutex_;
+  nav_msgs::msg::OccupancyGrid::ConstSharedPtr updated_map_;
+  nav_msgs::msg::OccupancyGrid::ConstSharedPtr current_map_;
+  std::mutex mutex_;
   bool new_map_;
 };
 
-} // namespace rviz
+}  // namespace rviz_plugins
 
- #endif
+#endif

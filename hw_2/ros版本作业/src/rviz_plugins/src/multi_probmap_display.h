@@ -27,88 +27,91 @@
  * POSSIBILITY OF SUCH DAMAGE.
  */
 
+// NOTE: this display depends on the `multi_map_server` package, which is not
+// part of this workspace (the ROS 1 build did not compile this file either -
+// it is commented out in CMakeLists.txt). The source is converted to the ROS 2
+// API for completeness; enable it once multi_map_server has a ROS 2 port.
+
 #ifndef MULTI_PROB_MAP_DISPLAY_H
 #define MULTI_PROB_MAP_DISPLAY_H
 
-#include <OGRE/OgreTexture.h>
-#include <OGRE/OgreMaterial.h>
-#include <OGRE/OgreVector3.h>
+#ifndef Q_MOC_RUN
+# include <mutex>
+# include <string>
+# include <vector>
 
-#include <nav_msgs/MapMetaData.h>
-#include <ros/time.h>
+# include <OgreTexture.h>
+# include <OgreMaterial.h>
+# include <OgreVector3.h>
 
-#include <nav_msgs/OccupancyGrid.h>
-#include <multi_map_server/MultiOccupancyGrid.h>
+# include <nav_msgs/msg/map_meta_data.hpp>
+# include <nav_msgs/msg/occupancy_grid.hpp>
+# include <rclcpp/time.hpp>
 
-#include "rviz/display.h"
+# include <multi_map_server/msg/multi_occupancy_grid.hpp>
+
+# include "rviz_common/ros_topic_display.hpp"
+# include "rviz_common/properties/property.hpp"
+#endif
 
 namespace Ogre
 {
 class ManualObject;
 }
 
-namespace rviz
+namespace rviz_common
 {
-
-class FloatProperty;
-class IntProperty;
-class Property;
-class QuaternionProperty;
+namespace properties
+{
 class RosTopicProperty;
-class VectorProperty;
+}
+}
+
+namespace rviz_plugins
+{
 
 /**
  * \class MultiProbMapDisplay
- * \brief Displays a map along the XY plane.
+ * \brief Displays a set of maps along the XY plane.
  */
-class MultiProbMapDisplay: public Display
+class MultiProbMapDisplay
+  : public rviz_common::RosTopicDisplay<multi_map_server::msg::MultiOccupancyGrid>
 {
 Q_OBJECT
 public:
   MultiProbMapDisplay();
-  virtual ~MultiProbMapDisplay();
+  ~MultiProbMapDisplay() override;
 
-  // Overrides from Display
-  virtual void onInitialize();
-  virtual void reset();
-  virtual void update( float wall_dt, float ros_dt );
+  void onInitialize() override;
+  void reset() override;
+  void update(float wall_dt, float ros_dt) override;
 
 protected Q_SLOTS:
-  void updateTopic();
+  void updateTopic() override;
   void updateDrawUnder();
 
-
 protected:
-  // overrides from Display
-  virtual void onEnable();
-  virtual void onDisable();
+  void onEnable() override;
+  void onDisable() override;
 
-  virtual void subscribe();
-  virtual void unsubscribe();
-
-  void incomingMap(const multi_map_server::MultiOccupancyGrid::ConstPtr& msg);
+  void processMessage(multi_map_server::msg::MultiOccupancyGrid::ConstSharedPtr msg) override;
 
   void clear();
-  
-  std::vector<Ogre::ManualObject*> manual_object_;
+
+  std::vector<Ogre::ManualObject *> manual_object_;
   std::vector<Ogre::TexturePtr> texture_;
-  std::vector<Ogre::MaterialPtr> material_;  
-  
+  std::vector<Ogre::MaterialPtr> material_;
+
   bool loaded_;
 
-  std::string topic_;
+  rviz_common::properties::Property * draw_under_property_;
 
-  ros::Subscriber map_sub_;
-
-  RosTopicProperty* topic_property_;
-  Property* draw_under_property_;
-
-  multi_map_server::MultiOccupancyGrid::ConstPtr updated_map_;
-  multi_map_server::MultiOccupancyGrid::ConstPtr current_map_;
-  boost::mutex mutex_;
+  multi_map_server::msg::MultiOccupancyGrid::ConstSharedPtr updated_map_;
+  multi_map_server::msg::MultiOccupancyGrid::ConstSharedPtr current_map_;
+  std::mutex mutex_;
   bool new_map_;
 };
 
-} // namespace rviz
+}  // namespace rviz_plugins
 
- #endif
+#endif

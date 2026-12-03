@@ -1,30 +1,41 @@
-<library path="lib/librviz_plugins">
+<library path="rviz_plugins">
+  <!--
+    Only the plugins that are actually compiled are declared here.
+    The map displays (ProbMapDisplay / AerialMapDisplay / MultiProbMapDisplay)
+    are ported to the ROS 2 API but disabled in CMakeLists.txt (they need
+    extra dependencies), so declaring them here would make pluginlib report a
+    missing class at startup. Re-enable both this block and BUILD_MAP_DISPLAYS
+    together.
+  -->
   <class name="rviz_plugins/Goal3DTool"
-         type="rviz::Goal3DTool"
-         base_class_type="rviz::Tool">
+         type="rviz_plugins::Goal3DTool"
+         base_class_type="rviz_common::Tool">
     <description>
       Tool for setting 3D goal
     </description>
   </class>
+
+  <!--
   <class name="rviz_plugins/ProbMapDisplay"
-         type="rviz::ProbMapDisplay"
-         base_class_type="rviz::Display">
+         type="rviz_plugins::ProbMapDisplay"
+         base_class_type="rviz_common::Display">
     <description>
       Display of -inf +inf probabilistic occupancy grid map
     </description>
   </class>
   <class name="rviz_plugins/AerialMapDisplay"
-         type="rviz::AerialMapDisplay"
-         base_class_type="rviz::Display">
+         type="rviz_plugins::AerialMapDisplay"
+         base_class_type="rviz_common::Display">
     <description>
       Display of aerial map
     </description>
-  </class>  
+  </class>
   <class name="rviz_plugins/MultiProbMapDisplay"
-         type="rviz::MultiProbMapDisplay"
-         base_class_type="rviz::Display">
+         type="rviz_plugins::MultiProbMapDisplay"
+         base_class_type="rviz_common::Display">
     <description>
       Display of multiple -inf +inf probabilistic occupancy grid map
     </description>
-  </class>  
+  </class>
+  -->
 </library>

@@ -30,37 +30,49 @@
 #ifndef RVIZ_POSE_TOOL_H
 #define RVIZ_POSE_TOOL_H
 
-#include <OGRE/OgreVector3.h>
+#include <memory>
+#include <vector>
+
+#include <OgreVector3.h>
 
 #include <QCursor>
 
-#include <ros/ros.h>
+#include "rviz_common/tool.hpp"
 
-#include "rviz/tool.h"
-
-namespace rviz
+namespace rviz_rendering
 {
 class Arrow;
-class DisplayContext;
+}
 
-class Pose3DTool: public Tool
+namespace rviz_common
+{
+class ViewportMouseEvent;
+}
+
+namespace rviz_plugins
+{
+
+// No Q_OBJECT here on purpose: this class declares neither signals nor slots,
+// and only goal_tool.h is run through moc. (rviz_default_plugins' own PoseTool
+// omits it for the same reason.) The nearest Q_OBJECT base is rviz_common::Tool.
+class Pose3DTool : public rviz_common::Tool
 {
 public:
   Pose3DTool();
-  virtual ~Pose3DTool();
+  ~Pose3DTool() override;
 
-  virtual void onInitialize();
+  void onInitialize() override;
 
-  virtual void activate();
-  virtual void deactivate();
+  void activate() override;
+  void deactivate() override;
 
-  virtual int processMouseEvent( ViewportMouseEvent& event );
+  int processMouseEvent(rviz_common::ViewportMouseEvent & event) override;
 
 protected:
   virtual void onPoseSet(double x, double y, double z, double theta) = 0;
 
-  Arrow* arrow_;
-  std::vector<Arrow*> arrow_array;
+  std::shared_ptr<rviz_rendering::Arrow> arrow_;
+  std::vector<rviz_rendering::Arrow *> arrow_array;
 
   enum State
   {
@@ -73,8 +85,6 @@ protected:
   Ogre::Vector3 pos_;
 };
 
-}
+}  // namespace rviz_plugins
 
 #endif
-
-
